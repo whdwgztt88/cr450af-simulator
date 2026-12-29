@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="theme-color" content="#08121d" />
+<title>CR450AF 高铁驾驶模拟器</title>
+<style>
+:root{--bg:#07111b;--panel:rgba(8,18,29,.86);--line:rgba(170,205,230,.18);--text:#eef6fc;--muted:#90a7b9;--cyan:#5ce1e6;--amber:#ffca70;--red:#ff626f;--green:#69e3a4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}#scene{position:fixed;inset:0;display:block;width:100%;height:100%;outline:0}
+.hud{position:fixed;inset:0;pointer-events:none;padding:clamp(10px,2vw,24px);display:flex;flex-direction:column;justify-content:space-between;gap:12px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand,.stats,.drive-panel,.hint,.modal-card{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.24);border-radius:16px}.brand{padding:12px 16px;min-width:190px}.brand strong{display:block;font-size:15px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.top-right{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}.pill,.action{border:1px solid var(--line);background:rgba(8,18,29,.8);color:var(--text);border-radius:999px;padding:9px 13px;font-size:12px;cursor:pointer}.pill.active{border-color:rgba(92,225,230,.55);color:var(--cyan)}.stats{display:flex;align-items:stretch;gap:0;overflow:hidden;width:max-content;max-width:100%;margin-top:12px}.stat{padding:11px 16px;min-width:100px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em}.stat b{display:block;margin-top:4px;font-variant-numeric:tabular-nums;font-size:17px}.speed-card{position:absolute;left:clamp(10px,2vw,24px);top:clamp(105px,17vh,160px);width:148px;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px)}.speed-card .speed{font-size:48px;font-weight:750;letter-spacing:-.06em;line-height:1}.speed-card .unit{font-size:11px;color:var(--muted);margin-left:4px}.speed-card .limit{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px}.speed-card .limit b{color:var(--amber)}.signal{margin-top:10px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.lamp{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.drive-panel{pointer-events:auto;padding:12px 14px;display:flex;gap:16px;align-items:center;max-width:min(850px,78vw)}.slider-wrap{min-width:140px;flex:1}.slider-top{display:flex;justify-content:space-between;gap:14px;font-size:12px;color:var(--muted);margin-bottom:9px}.slider-top b{color:var(--text);font-variant-numeric:tabular-nums}input[type=range]{appearance:none;width:100%;height:5px;border-radius:10px;background:linear-gradient(90deg,var(--cyan),rgba(255,255,255,.22));outline:none}input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:#eafaff;border:3px solid #46cbd5;box-shadow:0 0 0 4px rgba(70,203,213,.14)}.brake input[type=range]{background:linear-gradient(90deg,var(--red),rgba(255,255,255,.22))}.brake input[type=range]::-webkit-slider-thumb{border-color:var(--red)}.btns{display:flex;gap:7px;align-items:center}.action{border-radius:11px;padding:10px 12px;font-weight:600}.action.primary{background:rgba(50,180,190,.18);border-color:rgba(92,225,230,.45);color:#a8faff}.action.danger{color:#ff9ea4;border-color:rgba(255,98,111,.4)}.hint{padding:10px 13px;color:var(--muted);font-size:11px;line-height:1.6;max-width:310px}.hint b{color:var(--text)}.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:rgba(10,20,30,.92);border:1px solid var(--line);padding:10px 15px;border-radius:999px;font-size:12px;transition:.25s;z-index:9}.toast.show{opacity:1;transform:translate(-50%,0)}.modal{position:fixed;inset:0;background:rgba(1,6,11,.72);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:20}.modal-card{width:min(590px,100%);padding:24px;pointer-events:auto}.modal-card h1{font-size:clamp(22px,4vw,32px);margin:0 0 8px}.modal-card p{color:#afc2d2;line-height:1.7;font-size:13px}.modal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.metric{padding:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:12px}.metric b{display:block;font-size:18px}.metric small{color:var(--muted);font-size:10px}.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.fine{font-size:10px!important;color:#8095a7!important}.ref{max-height:100px;max-width:100%;object-fit:contain;float:right;margin:0 0 10px 15px;border-radius:8px;opacity:.9}.touch-controls{display:none;pointer-events:auto;gap:8px}.touch-controls button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(8,18,29,.84);color:white;font-size:18px}.legend{font-size:10px;color:var(--muted);margin-top:7px}
+@media(max-width:760px){.stats{display:none}.brand{padding:9px 12px}.brand strong{font-size:12px}.brand small{font-size:9px}.top-right .pill{padding:8px 10px;font-size:10px}.speed-card{top:94px;width:120px;padding:10px 12px}.speed-card .speed{font-size:39px}.bottom{align-items:stretch;flex-direction:column}.drive-panel{max-width:none;width:100%;gap:11px;padding:10px;flex-wrap:wrap}.slider-wrap{min-width:calc(50% - 8px)}.btns{width:100%;justify-content:space-between}.hint{display:none}.touch-controls{display:flex}.modal-grid{grid-template-columns:repeat(3,1fr)}.metric{padding:9px}.metric b{font-size:15px}}
+@media(max-width:390px){.top-right{gap:4px}.top-right .pill{padding:7px 8px}.speed-card{top:86px}.drive-panel{gap:8px}.action{padding:9px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="CR450AF 高铁驾驶模拟场景"></canvas>
+<div class="hud">
+ <div class="top">
+  <div>
+   <div class="brand"><strong>CR450AF · 智能动车组</strong><small>高精度外观迭代版 / DEMO 02</small></div>
+   <div class="stats">
+    <div class="stat"><label>区段</label><b>示范高速线</b></div>
+    <div class="stat"><label>运行模式</label><b id="modeText">运营模式</b></div>
+    <div class="stat"><label>接触网</label><b>25 kV / 50 Hz</b></div>
+    <div class="stat"><label>编组</label><b>8 辆 · 4M4T</b></div>
+   </div>
+  </div>
+  <div class="top-right">
+   <button class="pill active" id="cabBtn">驾驶室视角</button>
+   <button class="pill" id="chaseBtn">追车视角</button>
+   <button class="pill" id="testBtn">试验模式：关</button>
+   <button class="pill" id="infoBtn">列车资料</button>
+  </div>
+ </div>
+ <div class="speed-card">
+  <div><span class="speed" id="speed">0</span><span class="unit">km/h</span></div>
+  <div class="limit"><span>当前限速</span><b id="limit">80 km/h</b></div>
+  <div class="signal"><i class="lamp" id="signalLamp"></i><span id="signalText">前方信号 · 绿灯</span></div>
+  <div class="legend">牵引 <span id="tractionRead">0</span>%　制动 <span id="brakeRead">0</span>%</div>
+ </div>
+ <div class="bottom">
+  <div class="drive-panel">
+   <div class="slider-wrap">
+    <div class="slider-top"><span>牵引手柄</span><b id="tractionValue">0%</b></div>
+    <input id="throttle" type="range" min="0" max="100" value="0" aria-label="牵引手柄" />
+   </div>
+   <div class="slider-wrap brake">
+    <div class="slider-top"><span>制动手柄</span><b id="brakeValue">0%</b></div>
+    <input id="brake" type="range" min="0" max="100" value="0" aria-label="制动手柄" />
+   </div>
+   <div class="btns">
+    <button class="action" id="cameraBtn">切换视角 V</button>
+    <button class="action" id="resetBtn">重新开始</button>
+    <button class="action danger" id="emergencyBtn">紧急制动 Space</button>
+   </div>
+  </div>
+  <div class="hint"><b>键盘操作</b><br>W / ↑：增加牵引　S / ↓：增加制动<br>A / D：微调手柄　V：切换视角　Space：紧急制动<br>手机可直接拖动下方手柄。</div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="startModal">
+ <div class="modal-card">
+  <h1>CR450AF 高铁驾驶模拟器</h1>
+  <p>驾驶一列 8 节编组的 CR450AF 仿真动车组，在示范高速线上完成加速、巡航、限速控制与停车。列车外观已升级为曲面车头、车窗带、车顶与转向架细节的程序化 3D 模型；仍属于参考图近似建模。</p>
+  <div class="modal-grid">
+   <div class="metric"><b>400</b><small>运营速度 km/h</small></div>
+   <div class="metric"><b>450</b><small>试验速度 km/h</small></div>
+   <div class="metric"><b>8 辆</b><small>4M4T 编组</small></div>
+  </div>
+  <p class="fine">说明：这是可运行的浏览器仿真原型，不是铁路信号/ATP/列控设备的真实复刻；线路为虚构示范区段，驾驶手柄与制动曲线为游戏化近似。请勿用于现实列车驾驶或铁路操作。</p>
+  <div class="modal-actions"><button class="action primary" id="startBtn">进入驾驶室</button><button class="action" id="modalInfoBtn">查看列车参数</button></div>
+ </div>
+</div>
+<div class="modal" id="infoModal" style="display:none">
+ <div class="modal-card">
+  <h1>CR450AF 样车参数</h1>
+  <p>以下公开参数用于设定模拟器的列车资料页。部分物理系统为游戏化简化。</p>
+  <div class="modal-grid">
+   <div class="metric"><b>400 km/h</b><small>最高运营速度</small></div>
+   <div class="metric"><b>450 km/h</b><small>试验速度</small></div>
+   <div class="metric"><b>211.35 m</b><small>列车长度</small></div>
+   <div class="metric"><b>4M4T</b><small>编组型式</small></div>
+   <div class="metric"><b>25 kV</b><small>供电电压</small></div>
+   <div class="metric"><b>11,700 kW</b><small>轮周牵引功率</small></div>
+  </div>
+  <p class="fine">数据来源：中车四方《CR450AF动车组样车》公开介绍。模拟器模型尺寸、内饰及控制参数并非官方工程数据。</p>
+  <div class="modal-actions"><button class="action primary" id="closeInfoBtn">返回驾驶室</button></div>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('scene');
+if(!window.THREE){$('startModal').style.display='grid';$('startModal').querySelector('p').textContent='无法载入 3D 引擎。请检查网络连接后刷新页面；本模拟器需要从 CDN 加载 Three.js。';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.6:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8df);scene.fog=new THREE.Fog(0x9bc8df,180,900);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1400);
+const hemi=new THREE.HemisphereLight(0xe7f6ff,0x52634b,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d6,2.2);sun.position.set(-70,100,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-0.00018;scene.add(sun);
+const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const silver=mat(0xd8e0e3,.38,.65),silverDark=mat(0x8e9ba2,.55,.45),red=mat(0xe51d2a,.42,.15),black=mat(0x131d26,.35,.15),glass=mat(0x101e29,.16,.42),windowMat=mat(0x243b49,.18,.32),rubber=mat(0x242a2e),railMat=mat(0x67747c,.32,.75),concrete=mat(0x777f82),grass=mat(0x66845d),treeMat=mat(0x365e42),leaf2=mat(0x52794a),white=mat(0xf2f2ec),yellow=mat(0xe7c85e),dark=mat(0x1c252d);
+const plane=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),grass);plane.rotation.x=-Math.PI/2;plane.position.y=-1.55;plane.receiveShadow=true;scene.add(plane);
+// distant low hills
+for(let i=0;i<16;i++){const h=14+Math.random()*32,w=80+Math.random()*90;const hill=new THREE.Mesh(new THREE.ConeGeometry(w,h,6),mat(i%2?0x76916e:0x849d7a));hill.position.set((i%2?1:-1)*(90+Math.random()*180),h/2-1.5,100+Math.random()*850);hill.rotation.y=Math.random()*Math.PI;scene.add(hill);}
+// train consist: eight cars, simplified 3D interpretation of supplied side profile
+const train=new THREE.Group();scene.add(train);
+const carZ=[];
+function box(parent,w,h,l,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function makeCar(index){
+ const g=new THREE.Group();const z=-12.3-index*25.7;g.position.z=z;train.add(g);carZ.push(z);
+ box(g,3.30,3.25,24.2,silver,0,2.05,0);
+ // lower skirt and underfloor equipment
+ box(g,3.35,.46,23.8,silverDark,0,.55,0);box(g,2.85,.35,20,dark,0,.27,0);
+ // continuous black window band and red waist stripe on both sides
+ for(const side of [-1,1]){
+  box(g,.045,.87,21.8,black,side*1.666,2.63,0);
+  box(g,.055,.16,23.9,red,side*1.672,2.02,0);
+  box(g,.055,.10,22.0,white,side*1.677,1.88,0);
+  for(let k=0;k<9;k++){
+   const zz=-9.5+k*2.35;
+   box(g,.07,.57,1.48,windowMat,side*1.70,2.67,zz);
+   box(g,.075,.055,1.55,glass,side*1.705,2.98,zz);
+  }
+  // end doors
+  for(const zz of [-10.9,10.9]){box(g,.07,2.3,.78,red,side*1.695,2.05,zz);box(g,.08,.75,.53,glass,side*1.74,2.55,zz);}
+  // small logo panel
+  box(g,.075,.2,1.1,red,side*1.70,3.32,-7.8);
+ }
+ // bogies and wheelsets
+ for(const zz of [-8.1,8.1]){
+  box(g,2.65,.30,3.0,dark,0,.05,zz);
+  for(const side of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.18,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.34,.485,zz);wheel.castShadow=true;g.add(wheel);}
+ }
+ // gently crowned roof skin and roof edge trim
+ const roof=new THREE.Mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2),silver);
+ roof.scale.set(1.64,.22,12.05);roof.position.set(0,3.62,0);roof.castShadow=true;g.add(roof);
+ for(const side of [-1,1]){
+  // door perimeter, recessed handles and fine body panel joints
+  for(const zz of [-10.9,10.9]){
+   const seam=box(g,.018,2.22,.025,silverDark,side*1.704,2.04,zz+.43);
+   seam.castShadow=false;
+   box(g,.025,.12,.035,white,side*1.716,2.02,zz+.22);
+  }
+  for(const zz of [-5.9,0,5.9]){
+   const joint=box(g,.018,1.65,.025,silverDark,side*1.704,1.78,zz);
+   joint.castShadow=false;
+  }
+ }
+ // rooftop equipment
+ box(g,1.65,.20,3.2,silverDark,0,3.77,-1.4);
+ if(index===1||index===5){
+  const pant=new THREE.Group();pant.position.set(0,3.94,0);g.add(pant);
+  const rodMat=mat(0x424b50,.4,.6);
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(.09,1.0,.09),rodMat);r1.position.set(-.5,.45,0);r1.rotation.z=-.55;pant.add(r1);
+  const r2=new THREE.Mesh(new THREE.BoxGeometry(.09,1.0,.09),rodMat);r2.position.set(.5,.45,0);r2.rotation.z=.55;pant.add(r2);
+  box(pant,1.65,.08,.12,rodMat,0,.95,0);
+ }
+ return g;
+}
+for(let i=0;i<8;i++)makeCar(i);
+// Sculpted aerodynamic end-caps. The lofted cross-sections create a tapered,
+ // rounded CR450-style nose instead of a primitive cone. Geometry is illustrative,
+ // not an official engineering surface.
+function makeNose(isRear){
+ const group=new THREE.Group();
+ const stations=[
+  [-.65,1.62,.58,3.48], [1.4,1.62,.60,3.46], [3.4,1.48,.68,3.40],
+  [5.4,1.25,.80,3.28], [7.2,.98,.98,3.10], [8.8,.70,1.20,2.88],
+  [10.1,.43,1.43,2.62], [11.15,.20,1.68,2.32], [11.8,.025,1.94,2.10]
+ ];
+ const radial=32, positions=[], indices=[];
+ stations.forEach(s=>{
+  const z=s[0],w=s[1],bottom=s[2],top=s[3],cy=(bottom+top)/2,ry=(top-bottom)/2;
+  for(let j=0;j<radial;j++){
+   const a=(j/radial)*Math.PI*2;
+   const sn=Math.sin(a),cs=Math.cos(a);
+   // Slightly fuller shoulders and a flatter under-nose profile.
+   const x=w*Math.sign(sn)*Math.pow(Math.abs(sn),.88);
+   const y=cy+ry*Math.sign(cs)*Math.pow(Math.abs(cs),.92);
+   positions.push(x,y,z);
+  }
+ });
+ for(let i=0;i<stations.length-1;i++)for(let j=0;j<radial;j++){
+  const a=i*radial+j,b=i*radial+(j+1)%radial,c=(i+1)*radial+(j+1)%radial,d=(i+1)*radial+j;
+  indices.push(a,d,b,b,d,c);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setIndex(indices);geo.computeVertexNormals();
+ const shell=new THREE.Mesh(geo,silver);shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
+
+ // Longitudinal red accent ribbons follow both shoulders of the nose.
+ for(const side of [-1,1]){
+  const pts=[];
+  stations.forEach(s=>{
+   const z=s[0],w=s[1],bottom=s[2],top=s[3],cy=(bottom+top)/2,ry=(top-bottom)/2;
+   const a=side>0?1.22:Math.PI-1.22;
+   pts.push(new THREE.Vector3(w*Math.sin(a)*1.006,cy+ry*Math.cos(a)*1.006,z));
+  });
+  const ribbon=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.055,8,false),red);
+  ribbon.castShadow=true;group.add(ribbon);
+  // slim lower silver highlight
+  const low=[];
+  stations.slice(0,7).forEach(s=>{
+   const z=s[0],w=s[1],bottom=s[2],top=s[3],cy=(bottom+top)/2,ry=(top-bottom)/2;
+   const a=side>0?1.78:Math.PI-1.78;
+   low.push(new THREE.Vector3(w*Math.sin(a)*1.008,cy+ry*Math.cos(a)*1.008,z));
+  });
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(low),48,.018,6,false),white));
+ }
+ // Panoramic dark windscreen and two lower corner lamps.
+ const windShape=new THREE.Shape();
+ windShape.moveTo(-.83,2.83);windShape.lineTo(-.69,3.16);windShape.quadraticCurveTo(0,3.28,.69,3.16);
+ windShape.lineTo(.83,2.83);windShape.quadraticCurveTo(0,2.72,-.83,2.83);
+ const wind=new THREE.Mesh(new THREE.ShapeGeometry(windShape,20),glass);
+ wind.position.z=5.45;wind.material.side=THREE.DoubleSide;group.add(wind);
+ for(const side of [-1,1]){
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),new THREE.MeshStandardMaterial({color:0xf7f4df,emissive:0xffe6ad,emissiveIntensity:.55,roughness:.22}));
+  lamp.position.set(side*.70,1.86,8.0);group.add(lamp);
+  const marker=new THREE.Mesh(new THREE.BoxGeometry(.18,.055,.06),red);
+  marker.position.set(side*.48,1.72,8.03);group.add(marker);
+ }
+ // Nose tip badge and lower coupler cover.
+ const badge=box(group,.32,.11,.045,red,0,2.12,11.55);badge.castShadow=false;
+ const coupler=box(group,.48,.26,.42,dark,0,.78,10.65);group.add(coupler);
+ if(isRear){group.rotation.y=Math.PI;group.position.z=-204.3;}
+ else {group.position.z=-.1;}
+ train.add(group);
+ return group;
+}
+makeNose(false);
+makeNose(true);
+
+// Additional bogie detail: axle housings, brake discs and suspension blocks.
+for(let carIndex=0;carIndex<8;carIndex++){
+ const car=train.children.find(o=>o.position && Math.abs(o.position.z-(-12.3-carIndex*25.7))<.01);
+ if(!car)continue;
+ for(const zz of [-8.1,8.1]){
+  for(const side of [-1,1]){
+   const disc=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.055,24),silverDark);
+   disc.rotation.z=Math.PI/2;disc.position.set(side*1.455,.49,zz);car.add(disc);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.07,16),silver);
+   hub.rotation.z=Math.PI/2;hub.position.set(side*1.50,.49,zz);car.add(hub);
+   box(car,.12,.52,.36,silverDark,side*1.32,.78,zz);
+  }
+  for(const dz of [-1.05,1.05]){
+   const spring=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.38,10),dark);
+   spring.position.set(0,.72,zz+dz);car.add(spring);
+  }
+ }
+}
+// cab console visible in driver view
+const cab=new THREE.Group();scene.add(cab);
+box(cab,6.5,.34,1.85,dark,0,.73,3.25);box(cab,5.9,.12,1.6,black,0,.94,3.22);
+box(cab,1.45,.08,.55,mat(0x102c36,.25),0,1.18,2.7);
+const cabScreenCanvas=document.createElement('canvas');cabScreenCanvas.width=512;cabScreenCanvas.height=256;const cx=cabScreenCanvas.getContext('2d');
+cx.fillStyle='#061c25';cx.fillRect(0,0,512,256);cx.strokeStyle='#35d7d9';cx.lineWidth=4;cx.strokeRect(10,10,492,236);cx.fillStyle='#b4f5ed';cx.font='bold 34px sans-serif';cx.fillText('CR450AF  TCMS',28,56);cx.font='26px monospace';cx.fillText('牵引  READY',28,112);cx.fillText('网压  25.0 kV',28,160);cx.fillText('制动  NORMAL',28,208);
+const screenTex=new THREE.CanvasTexture(cabScreenCanvas);const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.66),new THREE.MeshBasicMaterial({map:screenTex,side:THREE.DoubleSide}));screen.position.set(0,1.55,2.87);cab.add(screen);
+// windshield frame, subtle side pillars
+for(const side of [-1,1]){const pillar=box(cab,.12,2.25,.14,silverDark,side*3.0,3.0,4.7);pillar.rotation.z=side*.05;}
+// track base, slab and rails
+const trackGroup=new THREE.Group();scene.add(trackGroup);
+const slab=box(trackGroup,7.5,.65,820,concrete,0,-.55,390);slab.receiveShadow=true;
+for(const x of [-.7175,.7175])box(trackGroup,.16,.19,820,railMat,x,-.03,390);
+const sleepers=[];for(let i=0;i<175;i++){const s=box(trackGroup,2.9,.17,.32,mat(0x555e60),0,-.05,i*4.65+3);sleepers.push(s);}
+// viaduct parapets
+for(const x of [-3.55,3.55]){box(trackGroup,.28,1.15,820,silverDark,x,.22,390);}
+// catenary poles and contact wire sections
+const poles=[];for(let i=0;i<15;i++){for(const x of [-1,1]){const p=new THREE.Group();p.position.set(x*3.8,0,i*55+35);trackGroup.add(p);box(p,.17,7.8,.17,silverDark,0,3.8,0);box(p,1.85,.15,.16,silverDark,-x*.76,7.65,0);box(p,.12,.75,.13,dark,-x*1.48,7.25,0);poles.push(p);} }
+const wires=[];for(let i=0;i<14;i++){const w=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,55,6),mat(0x555e61,.5,.6));w.rotation.x=Math.PI/2;w.position.set(0,7.34,i*55+62);trackGroup.add(w);wires.push(w);}
+// scenery trees and roadside service objects
+const scenery=[];
+function makeTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,2.2*scale,7),mat(0x604a36));trunk.position.y=1.0*scale;g.add(trunk);const top=new THREE.Mesh(new THREE.ConeGeometry(1.15*scale,3.2*scale,7),Math.random()>.5?treeMat:leaf2);top.position.y=3.25*scale;g.add(top);scene.add(g);scenery.push(g);}
+for(let i=0;i<44;i++){const z=i*18+20;makeTree(-10-Math.random()*17,z,.75+Math.random()*.7);makeTree(10+Math.random()*17,z,.75+Math.random()*.7);}
+// station platforms and canopy on both sides, passed during the opening section
+const station=new THREE.Group();scene.add(station);for(const x of [-7.2,7.2]){box(station,3.2,.55,150,concrete,x,.1,170);box(station,3.0,.12,150,white,x,.42,170);for(let i=0;i<8;i++){box(station,.16,4.2,.16,silverDark,x,2.4,110+i*17);box(station,3.8,.16,.2,silverDark,x,4.45,110+i*17);}}
+// signal ahead
+const signal=new THREE.Group();scene.add(signal);signal.position.set(-5.2,0,480);box(signal,.18,5.0,.18,dark,0,2.5,0);const signalHead=box(signal,.55,1.7,.45,black,0,4.1,0);const redLamp=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),mat(0x1f3c32));redLamp.position.set(0,4.48,.25);signal.add(redLamp);const greenLamp=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),new THREE.MeshBasicMaterial({color:0x39ff9c}));greenLamp.position.set(0,3.75,.25);signal.add(greenLamp);
+// distance boards
+const boards=[];for(let i=0;i<8;i++){const g=new THREE.Group();g.position.set(5.4,0,150+i*240);scene.add(g);box(g,.14,2.4,.14,silverDark,0,1.2,0);const board=box(g,1.25,.9,.16,white,0,2.5,0);boards.push(g);}
+// repeat track infrastructure ahead so rails, slab and catenary continue without a visible end
+const trackSegments=[trackGroup];
+for(let i=1;i<3;i++){const segment=trackGroup.clone(true);segment.position.z=i*820;scene.add(segment);trackSegments.push(segment);}
+// cameras
+let view='cab';function setCameraMode(mode){view=mode;$('cabBtn').classList.toggle('active',mode==='cab');$('chaseBtn').classList.toggle('active',mode==='chase');}
+function updateCamera(){if(view==='cab'){camera.position.set(0,3.45,.85);camera.lookAt(0,3.25,100);}else{camera.position.set(19,11,35);camera.lookAt(0,2.3,-73);}camera.updateProjectionMatrix();}
+setCameraMode('cab');
+// sim state
+let speed=0,traction=0,brake=0,distance=0,elapsed=0,testMode=false,emergency=false,started=false,overspeedTime=0;
+const maxOperational=400;const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function limitFor(d){if(d<250)return 80;if(d<850)return 120;if(d<1850)return 160;if(d<3300)return 250;if(d<5200)return 300;if(d<7600)return 350;if(d<10000)return 400;return testMode?450:400;}
+function showToast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),1900);}
+function updateReadouts(){const lim=limitFor(distance);$('speed').textContent=Math.round(speed);$('limit').textContent=lim+' km/h';$('tractionValue').textContent=Math.round(traction)+'%';$('brakeValue').textContent=Math.round(brake)+'%';$('tractionRead').textContent=Math.round(traction);$('brakeRead').textContent=Math.round(brake);$('modeText').textContent=testMode?'试验模式':'运营模式';$('testBtn').textContent='试验模式：'+(testMode?'开':'关');$('testBtn').classList.toggle('active',testMode);$('signalText').textContent=speed>lim+2?'超速预警':'前方信号 · 绿灯';$('signalLamp').style.background=speed>lim+2?'#ff626f':'#69e3a4';$('signalLamp').style.boxShadow='0 0 12px '+(speed>lim+2?'#ff626f':'#69e3a4');}
+function setThrottle(v){traction=clamp(v,0,100);if(traction>0){brake=0;$('brake').value=0;}}
+function setBrake(v){brake=clamp(v,0,100);if(brake>0){traction=0;$('throttle').value=0;}}
+$('throttle').addEventListener('input',e=>setThrottle(+e.target.value));$('brake').addEventListener('input',e=>setBrake(+e.target.value));
+$('cabBtn').onclick=()=>setCameraMode('cab');$('chaseBtn').onclick=()=>setCameraMode('chase');$('cameraBtn').onclick=()=>setCameraMode(view==='cab'?'chase':'cab');
+$('testBtn').onclick=()=>{testMode=!testMode;showToast(testMode?'试验模式已开启：最高限速 450 km/h':'已切回运营模式：最高限速 400 km/h');updateReadouts();};
+$('emergencyBtn').onclick=()=>{emergency=!emergency;if(emergency){setBrake(100);$('brake').value=100;showToast('紧急制动已施加');}else{setBrake(0);$('brake').value=0;showToast('紧急制动已缓解');}};
+$('resetBtn').onclick=()=>reset();
+$('infoBtn').onclick=$('modalInfoBtn').onclick=()=>{$('infoModal').style.display='grid';};$('closeInfoBtn').onclick=()=>$('infoModal').style.display='none';
+$('startBtn').onclick=()=>{$('startModal').style.display='none';started=true;showToast('司机室已就绪 · 注意速度标');};
+function reset(){speed=0;traction=0;brake=0;distance=0;elapsed=0;overspeedTime=0;emergency=false;$('throttle').value=0;$('brake').value=0;station.position.z=0;signal.position.z=480;for(let i=0;i<boards.length;i++)boards[i].position.z=150+i*240;scenery.forEach((g,i)=>{g.position.z=(Math.floor(i/2))*18+20;});showToast('列车已复位');updateReadouts();}
+// Keyboard & touch-friendly controls
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown',' ','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat&&e.key===' ')return;const k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')setThrottle(traction+4);if(k==='s'||e.key==='ArrowDown')setBrake(brake+5);if(k==='a')setThrottle(traction-4);if(k==='d')setBrake(brake+4);if(e.code==='Space'){emergency=true;setBrake(100);$('brake').value=100;}if(k==='v')setCameraMode(view==='cab'?'chase':'cab');});
+window.addEventListener('keyup',e=>{if(e.code==='Space'){emergency=false;if(brake===100){setBrake(0);$('brake').value=0;}}});
+// mouse wheel over sliders works naturally; resize
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.6:2));});
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(started){elapsed+=dt;const lim=limitFor(distance);const ms=speed/3.6;const tractionAcc=(traction/100)*.34;const serviceDec=(brake/100)*.72;const emergencyDec=emergency?.98:0;const resistance=.012+ms*ms*.000012;let acc=tractionAcc-resistance-serviceDec-emergencyDec;
+  if(speed>=lim&&acc>0)acc=Math.min(0,acc);let next=ms+acc*dt;if(next<0)next=0;const maxMS=(testMode?450:400)/3.6;if(next>maxMS)next=maxMS;speed=next*3.6;distance+=ms*dt;const dz=ms*dt;
+  // move scenery past the cab; each group loops seamlessly
+  trackSegments.forEach(g=>{g.position.z-=dz;if(g.position.z<-820)g.position.z+=2460;});scenery.forEach(g=>{g.position.z-=dz;if(g.position.z<-30)g.position.z+=810;});station.position.z-=dz;if(station.position.z<-1100)station.position.z+=2600;signal.position.z-=dz;if(signal.position.z<-30)signal.position.z+=900;boards.forEach(g=>{g.position.z-=dz;if(g.position.z<-30)g.position.z+=1920;});
+  if(speed>lim+1)overspeedTime+=dt;else overspeedTime=Math.max(0,overspeedTime-dt*.5);
+  if(overspeedTime>3&&Math.floor(overspeedTime)%4===0&&dt>.01)showToast('注意：持续超过当前模拟限速');
+  cab.visible=view==='cab';
+ }
+ updateCamera();updateReadouts();renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
